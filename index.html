@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treinando Campeões de Cartola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Decalotype";src:url(fonts/decalotype-black.woff) format("woff");font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:"Decalotype";src:url(fonts/decalotype-extrabold.woff) format("woff");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"Decalotype";src:url(fonts/decalotype-bold.woff) format("woff");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Decalotype";src:url(fonts/decalotype-blackitalic.woff) format("woff");font-weight:900;font-style:italic;font-display:swap}
+
+/* Direção: noite de estádio. Fundo verde-quase-preto, verde de gramado iluminado e dourado do logo.
+   Layout: abertura e "quem é" com fotos que se dissolvem no fundo; vitrine rolando; funil com rolagem guiada; portfólio filtrável. */
+:root{
+  --noite:#06110b;
+  --mata:#0b2116;
+  --campo:#12402a;
+  --neon:#3ddc84;
+  --ouro:#e3b94f;
+  --gelo:#eef4f0;
+  --cinza:#9fb3a7;
+  --borda:rgba(238,244,240,.12);
+  --display:"Decalotype","Arial Black",Impact,sans-serif;
+  --corpo:"Montserrat",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--noite);color:var(--gelo);font:400 17px/1.65 var(--corpo);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+a{color:inherit}
+p{margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.98;margin:0;text-wrap:balance;letter-spacing:-.005em}
+h2{font-size:clamp(38px,5.6vw,72px)}
+h3{font-size:22px;font-weight:800;line-height:1.1}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+section{position:relative;padding:120px 0}
+.olho{display:inline-flex;align-items:center;gap:10px;font:600 13px/1 var(--corpo);letter-spacing:.22em;text-transform:uppercase;color:var(--neon);margin-bottom:22px}
+.olho::before{content:"";width:28px;height:2px;background:currentColor}
+.lead{font-size:19px;color:#c9d8cf;max-width:60ch}
+.ouro{color:var(--ouro)}
+.verde{color:var(--neon)}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:3px;border-radius:4px}
+
+/* botões */
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:800 15px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;padding:18px 28px;border-radius:999px;border:0;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s;overflow:hidden;isolation:isolate}
+.btn.ouro-b{background:var(--ouro);color:#14110a;box-shadow:0 10px 30px rgba(227,185,79,.25)}
+.btn.ouro-b::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);z-index:-1;animation:brilho 3.6s ease-in-out infinite}
+.btn.linha{background:rgba(238,244,240,.04);color:var(--gelo);box-shadow:inset 0 0 0 1.5px rgba(238,244,240,.35)}
+.btn:hover{transform:translateY(-3px)}
+.btn.ouro-b:hover{box-shadow:0 16px 40px rgba(227,185,79,.4)}
+.btn.linha:hover{box-shadow:inset 0 0 0 1.5px var(--neon);color:var(--neon)}
+.btn svg{width:18px;height:18px}
+@keyframes brilho{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+
+/* topo */
+header{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,backdrop-filter .3s,border-color .3s;border-bottom:1px solid transparent}
+header.solido{background:rgba(6,17,11,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--borda)}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:20px;height:78px}
+.marca{display:flex;align-items:center;gap:12px;text-decoration:none}
+.marca img{height:50px;width:auto}
+.marca span{font:900 15px/1.05 var(--display);text-transform:uppercase;letter-spacing:.03em}
+nav{display:flex;align-items:center;gap:30px}
+nav a.l{text-decoration:none;font-weight:600;font-size:14px;letter-spacing:.04em;color:#cfdcd4;position:relative}
+nav a.l::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--neon);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+nav a.l:hover{color:#fff}
+nav a.l:hover::after{transform:scaleX(1)}
+nav .btn{padding:13px 20px;font-size:13px}
+
+/* abertura */
+.abertura{min-height:min(920px,100svh);display:flex;align-items:center;padding:130px 0 70px;overflow:hidden;
+  background:
+    radial-gradient(60% 70% at 78% 40%,rgba(61,220,132,.20),transparent 70%),
+    radial-gradient(40% 50% at 10% 90%,rgba(227,185,79,.10),transparent 70%),
+    linear-gradient(180deg,#081a10 0%,var(--noite) 100%)}
+.gramado{position:absolute;inset:0;opacity:.18;pointer-events:none}
+.gramado svg{width:100%;height:100%}
+.gramado .traco{stroke:var(--neon);stroke-width:1.5;fill:none;stroke-dasharray:2400;stroke-dashoffset:2400;animation:desenha 3.4s .2s ease-out forwards}
+@keyframes desenha{to{stroke-dashoffset:0}}
+.abertura .grade{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;width:100%}
+.selo-temp{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(61,220,132,.1);box-shadow:inset 0 0 0 1px rgba(61,220,132,.35);font:600 13px/1 var(--corpo);letter-spacing:.08em;text-transform:uppercase;color:var(--neon);margin-bottom:26px}
+.pulso{width:9px;height:9px;border-radius:50%;background:var(--neon);box-shadow:0 0 0 0 rgba(61,220,132,.7);animation:pulso 1.8s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 12px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+.abertura h1{font-size:clamp(46px,6.2vw,88px);line-height:1.16}
+.abertura h1 .troca{display:inline-grid;vertical-align:top}
+.abertura h1 .troca span{grid-area:1/1;color:var(--neon);font-style:italic;animation:troca 9s infinite;opacity:0}
+.abertura h1 .troca span:nth-child(1){animation-delay:0s}
+.abertura h1 .troca span:nth-child(2){animation-delay:3s}
+.abertura h1 .troca span:nth-child(3){animation-delay:6s}
+@keyframes troca{0%{opacity:0;transform:translateY(40%)}5%,30%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-40%)}}
+.abertura .lead{margin:28px 0 36px}
+.acoes{display:flex;flex-wrap:wrap;gap:14px}
+.numeros{display:flex;gap:40px;margin-top:52px;flex-wrap:wrap}
+.numeros div{border-left:2px solid var(--neon);padding-left:14px}
+.numeros b{display:block;font:900 40px/1 var(--display);font-variant-numeric:tabular-nums}
+.numeros small{font-size:13px;color:var(--cinza);letter-spacing:.04em}
+
+/* foto inteira, entrando no fundo pela esquerda, por cima e por baixo */
+.abertura .grade{grid-template-columns:minmax(0,640px);}
+.palco{position:absolute;top:0;right:7vw;bottom:0;width:auto;aspect-ratio:1337/941;max-width:78vw;margin:0;pointer-events:none;
+  --fade-x:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.05) 6%,rgba(0,0,0,.18) 12%,rgba(0,0,0,.4) 19%,rgba(0,0,0,.66) 26%,rgba(0,0,0,.88) 33%,#000 40%);
+  --fade-b:linear-gradient(0deg,transparent 0%,rgba(0,0,0,.25) 7%,rgba(0,0,0,.6) 14%,#000 24%);
+  --fade-t:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.5) 6%,#000 13%);
+  --fade-r:linear-gradient(270deg,transparent 0%,rgba(0,0,0,.35) 6%,rgba(0,0,0,.75) 12%,#000 18%)}
+.palco .foto{width:100%;height:100%;object-fit:cover;object-position:62% 20%;transform-origin:62% 35%;animation:aproxima 20s ease-in-out infinite alternate;
+  -webkit-mask-image:var(--fade-x),var(--fade-b),var(--fade-t),var(--fade-r);
+  -webkit-mask-composite:source-in,source-in,source-in;
+  mask-image:var(--fade-x),var(--fade-b),var(--fade-t),var(--fade-r);
+  mask-composite:intersect}
+@keyframes aproxima{to{transform:scale(1.04)}}
+.palco picture{display:block;width:100%;height:100%}
+.cracha{pointer-events:auto;position:absolute;right:4%;bottom:130px;display:flex;align-items:center;gap:14px;padding:14px 22px 14px 14px;border-radius:18px;background:rgba(6,17,11,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 24px 50px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(227,185,79,.65);animation:boia2 6s ease-in-out infinite}
+.cracha img{width:66px;height:auto}
+.cracha span{font-size:14px;color:#cfdcd4;line-height:1.35}
+.cracha b{display:block;font:900 20px/1.1 var(--display);text-transform:uppercase;color:var(--ouro);margin-bottom:2px}
+.rolar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--cinza);text-decoration:none}
+.rolar i{width:22px;height:36px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--cinza);position:relative}
+.rolar i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--neon);animation:mouse 1.8s infinite}
+@keyframes mouse{0%{opacity:1;transform:none}80%{opacity:0;transform:translateY(12px)}100%{opacity:0}}
+
+/* vitrine rolando */
+.vitrine{padding:56px 0;background:var(--mata);border-block:1px solid var(--borda);overflow:hidden}
+.vitrine p.olho{margin:0 0 26px;padding-left:24px}
+.fita{display:flex;gap:18px;width:max-content;animation:fita 70s linear infinite}
+.fita.volta{animation-direction:reverse;animation-duration:80s;margin-top:18px}
+.vitrine:hover .fita{animation-play-state:paused}
+.fita button{all:unset;cursor:zoom-in;height:210px;border-radius:10px;overflow:hidden;flex:none;box-shadow:0 0 0 1px var(--borda);transition:transform .3s,box-shadow .3s}
+.fita button:hover{transform:translateY(-6px) scale(1.03);box-shadow:0 0 0 2px var(--neon),0 20px 40px rgba(0,0,0,.5)}
+.fita button:focus-visible{outline:3px solid var(--ouro)}
+.fita img{height:100%;width:auto;object-fit:cover;object-position:top}
+@keyframes fita{to{transform:translateX(-50%)}}
+
+/* quem é */
+.quem{overflow:hidden}
+.quem .grade{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.quem .caixa-ret{position:relative}
+.retrato{position:relative;margin:0 0 0 -14vw;width:calc(100% + 14vw)}
+.retrato img{width:100%;height:auto;aspect-ratio:1300/1045;object-fit:cover;
+  -webkit-mask-image:linear-gradient(270deg,transparent 0%,rgba(0,0,0,.2) 8%,rgba(0,0,0,.55) 16%,rgba(0,0,0,.85) 24%,#000 32%),linear-gradient(0deg,transparent 0%,rgba(0,0,0,.5) 10%,#000 24%),linear-gradient(180deg,transparent 0%,#000 14%),linear-gradient(90deg,transparent 0%,#000 14%);
+  -webkit-mask-composite:source-in,source-in,source-in;
+  mask-image:linear-gradient(270deg,transparent 0%,rgba(0,0,0,.2) 8%,rgba(0,0,0,.55) 16%,rgba(0,0,0,.85) 24%,#000 32%),linear-gradient(0deg,transparent 0%,rgba(0,0,0,.5) 10%,#000 24%),linear-gradient(180deg,transparent 0%,#000 14%),linear-gradient(90deg,transparent 0%,#000 14%);
+  mask-composite:intersect}
+.retrato figcaption{position:absolute;left:calc(14vw + 10px);bottom:30px;display:flex;align-items:center;gap:14px;padding:14px 22px 14px 14px;border-radius:18px;background:rgba(6,17,11,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 24px 50px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(227,185,79,.65)}
+.retrato figcaption img{width:58px;height:auto;-webkit-mask-image:none;mask-image:none;aspect-ratio:auto}
+.retrato figcaption span{font-size:14px;color:#cfdcd4;line-height:1.35}
+.retrato figcaption b{display:block;font:900 20px/1.1 var(--display);text-transform:uppercase;color:var(--ouro);margin-bottom:2px}
+.pilares{display:grid;gap:22px;margin-top:38px}
+.pilar{display:grid;grid-template-columns:52px 1fr;gap:18px;align-items:start}
+.pilar .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(61,220,132,.1);box-shadow:inset 0 0 0 1px rgba(61,220,132,.3);color:var(--neon)}
+.pilar .ic svg{width:24px;height:24px}
+.pilar h3{margin-bottom:6px}
+.pilar p{color:#bccdc3;font-size:16px}
+.frase{margin:46px 0 0;padding:28px 30px;border-radius:18px;background:linear-gradient(135deg,rgba(227,185,79,.14),rgba(227,185,79,.03));box-shadow:inset 0 0 0 1px rgba(227,185,79,.3);font:italic 600 20px/1.5 var(--corpo)}
+.frase cite{display:block;margin-top:12px;font:900 13px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);font-style:normal}
+
+/* funil */
+.funil{background:linear-gradient(180deg,var(--noite),#081b11 50%,var(--noite))}
+.funil-cab{max-width:760px}
+.funil-grade{display:grid;grid-template-columns:.85fr 1.15fr;gap:60px;margin-top:70px}
+.funil-fixo{position:sticky;top:120px;align-self:start;height:min(560px,70vh);display:grid;place-items:center}
+.funil-fixo svg{width:100%;max-width:440px;height:auto;overflow:visible}
+.camada{transition:opacity .5s,filter .5s,transform .5s;transform-origin:center;transform-box:fill-box;opacity:.28;cursor:pointer}
+.camada.ativa{opacity:1;filter:drop-shadow(0 0 18px rgba(61,220,132,.55));transform:scale(1.04)}
+.camada text{font:900 20px var(--display);fill:#06110b;text-transform:uppercase;pointer-events:none}
+.passos{display:grid;gap:26vh;padding:6vh 0 18vh}
+.passo{border-radius:22px;padding:34px;background:rgba(238,244,240,.035);box-shadow:inset 0 0 0 1px var(--borda);transition:background .5s,box-shadow .5s,transform .5s}
+.passo.ativa{background:rgba(61,220,132,.07);box-shadow:inset 0 0 0 1px rgba(61,220,132,.45),0 30px 60px rgba(0,0,0,.35)}
+.passo .n{font:900 italic 64px/1 var(--display);color:transparent;-webkit-text-stroke:1.5px var(--neon);display:block;margin-bottom:10px}
+.passo h3{font-size:32px;margin-bottom:12px}
+.passo p{color:#bccdc3}
+.passo ul{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.passo li{font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;background:rgba(238,244,240,.06);box-shadow:inset 0 0 0 1px var(--borda)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.mini button{all:unset;cursor:zoom-in;border-radius:10px;overflow:hidden;aspect-ratio:3/4;box-shadow:0 0 0 1px var(--borda);transition:transform .3s,box-shadow .3s}
+.mini button:hover{transform:translateY(-4px);box-shadow:0 0 0 2px var(--neon)}
+.mini img{width:100%;height:100%;object-fit:cover;object-position:top}
+
+/* semana */
+.semana{background:var(--mata);border-block:1px solid var(--borda);overflow:hidden}
+.semana .grade{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:18px;margin-top:60px;position:relative}
+.trilha{position:absolute;left:0;right:0;top:26px;height:2px;background:var(--borda)}
+.trilha i{position:absolute;inset:0;background:linear-gradient(90deg,var(--neon),var(--ouro));transform-origin:left;transform:scaleX(1)}
+.dia{position:relative;padding-top:66px}
+.dia::before{content:"";position:absolute;top:17px;left:0;width:20px;height:20px;border-radius:50%;background:var(--noite);box-shadow:0 0 0 2px var(--neon),0 0 18px rgba(61,220,132,.6)}
+.dia.fecha::before{box-shadow:0 0 0 2px var(--ouro),0 0 18px rgba(227,185,79,.6)}
+.dia h3{font-size:26px}
+.dia small{display:block;color:var(--cinza);font-size:13px;margin:4px 0 16px;letter-spacing:.06em;text-transform:uppercase}
+.dia ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.dia li{font-size:15px;padding:10px 14px;border-radius:10px;background:rgba(238,244,240,.04);box-shadow:inset 0 0 0 1px var(--borda)}
+.live{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font:800 12px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;padding:9px 13px;border-radius:8px;background:#e5322d;color:#fff}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pisca 1.2s infinite}
+@keyframes pisca{50%{opacity:.25}}
+.relogio{padding:26px;border-radius:18px;background:linear-gradient(160deg,rgba(227,185,79,.18),rgba(227,185,79,.04));box-shadow:inset 0 0 0 1px rgba(227,185,79,.4)}
+.relogio b{display:block;font:900 52px/1 var(--display);color:var(--ouro);font-variant-numeric:tabular-nums}
+.relogio p{font-size:15px;color:#d8cfa9;margin-top:10px}
+
+/* portfólio */
+.port-cab{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-top:44px}
+.filtros button{font:600 14px/1 var(--corpo);letter-spacing:.03em;padding:12px 18px;border-radius:999px;border:0;background:rgba(238,244,240,.05);color:#cfdcd4;box-shadow:inset 0 0 0 1px var(--borda);cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.filtros button:hover{color:#fff;box-shadow:inset 0 0 0 1px rgba(61,220,132,.5)}
+.filtros button[aria-pressed="true"]{background:var(--neon);color:#06110b;box-shadow:none}
+.filtros button span{opacity:.6;margin-left:6px;font-variant-numeric:tabular-nums}
+.mural{columns:4 260px;column-gap:18px;margin-top:34px}
+.peca{break-inside:avoid;margin:0 0 18px;position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--borda);background:var(--mata);transition:opacity .35s,transform .35s}
+.peca.some{display:none}
+.peca button{all:unset;display:block;cursor:zoom-in;position:relative}
+.peca img{width:100%;height:auto;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.peca .rotulo{position:absolute;inset:auto 0 0;padding:40px 16px 14px;background:linear-gradient(180deg,transparent,rgba(6,17,11,.95));transform:translateY(30%);opacity:.0;transition:transform .35s,opacity .35s}
+.peca .rotulo b{display:block;font:800 16px/1.15 var(--display);text-transform:uppercase}
+.peca .rotulo small{font-size:12px;color:var(--neon);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.peca:hover img,.peca:focus-within img{transform:scale(1.05)}
+.peca:hover .rotulo,.peca:focus-within .rotulo{transform:none;opacity:1}
+.peca:hover{box-shadow:0 0 0 2px var(--neon),0 24px 50px rgba(0,0,0,.5)}
+@media (hover:none){.peca .rotulo{opacity:1;transform:none}}
+
+/* proximidade */
+.perto{overflow:hidden}
+.perto .grade{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.perto h2{max-width:12ch}
+.foto-perto{margin:0 -14vw 0 0;width:calc(100% + 14vw)}
+.foto-perto img{width:100%;height:auto;aspect-ratio:1024/900;object-fit:cover;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.2) 10%,rgba(0,0,0,.6) 20%,#000 32%),linear-gradient(0deg,transparent 0%,rgba(0,0,0,.5) 10%,#000 24%),linear-gradient(180deg,transparent 0%,#000 14%),linear-gradient(270deg,transparent 0%,#000 14%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.2) 10%,rgba(0,0,0,.6) 20%,#000 32%),linear-gradient(0deg,transparent 0%,rgba(0,0,0,.5) 10%,#000 24%),linear-gradient(180deg,transparent 0%,#000 14%),linear-gradient(270deg,transparent 0%,#000 14%);
+  mask-composite:intersect;filter:brightness(.88)}
+.cartoes{display:grid;grid-template-columns:1fr;gap:14px;margin-top:36px;max-width:560px}
+.cartao{padding:24px;border-radius:18px;background:rgba(6,17,11,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--borda)}
+.cartao h3{color:var(--neon);margin-bottom:8px}
+.cartao p{font-size:15px;color:#cfdcd4}
+
+/* sala de estudo */
+.sala{background:var(--mata);border-block:1px solid var(--borda);overflow:hidden}
+.sala .grade{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:center}
+.sala-arte{position:relative;margin:0;border-radius:22px;overflow:hidden;rotate:-2.5deg;box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px var(--borda),0 0 90px rgba(61,220,132,.16);animation:boia2 7s ease-in-out infinite}
+.sala-arte img{width:100%;height:auto}
+.sala h2{max-width:14ch}
+.sala .lead{color:#cfdcd4;max-width:52ch;margin:18px 0 30px}
+.chat{display:flex;flex-direction:column;gap:12px;max-width:620px}
+.msg{align-self:flex-start;max-width:92%;padding:14px 18px 12px;border-radius:4px 18px 18px 18px;background:rgba(238,244,240,.06);box-shadow:inset 0 0 0 1px var(--borda);font-size:15px;line-height:1.5;color:#dbe6df}
+.msg:nth-child(even){align-self:flex-end;border-radius:18px 4px 18px 18px}
+.msg small{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--cinza);margin-bottom:6px}
+.msg small b{color:var(--neon);font-weight:600;filter:blur(3.5px)}
+.digitando{align-self:flex-start;display:flex;gap:5px;padding:14px 18px;border-radius:4px 18px 18px 18px;background:rgba(238,244,240,.06);box-shadow:inset 0 0 0 1px var(--borda)}
+.digitando i{width:7px;height:7px;border-radius:50%;background:var(--neon);animation:pisca 1.2s infinite}
+.digitando i:nth-child(2){animation-delay:.2s}.digitando i:nth-child(3){animation-delay:.4s}
+@keyframes pisca{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.js .chat .msg,.js .chat .digitando{opacity:0;transform:translateY(18px) scale(.98);transition:opacity .5s,transform .5s}
+.js .chat.ativo .msg,.js .chat.ativo .digitando{opacity:1;transform:none}
+
+/* depoimentos */
+.depo{overflow:hidden}
+.depo .cabeca{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.depo .cabeca p{color:#cfdcd4;max-width:42ch}
+.paredao{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:20px;height:720px;margin-top:56px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
+.trilho{display:flex;flex-direction:column;gap:20px;animation:desce var(--dur,60s) linear infinite}
+.paredao:hover .trilho{animation-play-state:paused}
+.coluna:nth-child(2) .trilho{animation-direction:reverse}
+@keyframes desce{to{transform:translateY(calc(-50% - 10px))}}
+.depoimento{margin:0;padding:26px 26px 22px;border-radius:20px;background:rgba(238,244,240,.04);box-shadow:inset 0 0 0 1px var(--borda);position:relative}
+.depoimento::before{content:"\201C";position:absolute;top:6px;right:20px;font:900 64px/1 var(--display);color:var(--ouro);opacity:.85}
+.depoimento blockquote{margin:0 0 18px;font-size:15px;line-height:1.6;color:#dbe6df;padding-right:18px}
+.depoimento figcaption{display:flex;align-items:center;gap:12px;font-size:14px}
+.depoimento figcaption i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 var(--display);font-style:normal;color:#06110b;background:linear-gradient(135deg,var(--neon),#1f9d5a)}
+.depoimento figcaption b{display:block;color:var(--gelo)}
+.depoimento figcaption span{color:var(--cinza);font-size:12px}
+
+/* planos */
+.planos .grade{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;margin-top:60px;align-items:stretch}
+.plano{position:relative;border-radius:26px;padding:42px;background:rgba(238,244,240,.035);box-shadow:inset 0 0 0 1px var(--borda);display:flex;flex-direction:column;gap:18px}
+.plano.combo{background:linear-gradient(160deg,#103a25,#0a2015);box-shadow:none;isolation:isolate}
+.plano.combo::before{content:"";position:absolute;inset:-2px;border-radius:28px;padding:2px;background:conic-gradient(from var(--ang),var(--neon),var(--ouro),transparent 40%,var(--neon));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gira 6s linear infinite;z-index:-1}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes gira{to{--ang:360deg}}
+.etq{align-self:flex-start;font:900 12px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;padding:9px 14px;border-radius:999px;background:var(--ouro);color:#14110a}
+.etq.cinza{background:rgba(238,244,240,.1);color:var(--gelo)}
+.plano h3{font-size:34px}
+.plano .sub{color:#bccdc3;font-size:15px}
+.valor{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.valor .x{font:800 20px/1 var(--display);color:var(--cinza)}
+.valor b{font:900 72px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.valor s{color:var(--cinza);font-size:18px}
+.avista{font-size:16px;color:#cfdcd4}
+.avista strong{color:var(--ouro)}
+.plano ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:12px}
+.plano li{display:grid;grid-template-columns:22px 1fr;gap:12px;font-size:15.5px}
+.plano li svg{width:20px;height:20px;color:var(--neon);margin-top:3px}
+.plano .btn{margin-top:auto;justify-content:center}
+.aviso{font-size:13px;color:var(--cinza)}
+.extras{display:flex;flex-wrap:wrap;gap:16px 34px;margin-top:30px;color:#cfdcd4;font-size:15px}
+.extras a{color:var(--neon)}
+
+/* perguntas */
+.faq .grade{display:grid;grid-template-columns:.8fr 1.2fr;gap:60px}
+details{border-bottom:1px solid var(--borda)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;font:800 19px/1.25 var(--display);text-transform:uppercase}
+summary::-webkit-details-marker{display:none}
+summary i{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--borda);position:relative;transition:transform .3s,background .3s}
+summary i::before,summary i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;background:var(--neon)}
+summary i::after{transform:rotate(90deg);transition:transform .3s}
+details[open] summary i{background:rgba(61,220,132,.12)}
+details[open] summary i::after{transform:none}
+details p{padding:0 50px 26px 0;color:#bccdc3}
+
+/* final */
+.final{text-align:center;overflow:hidden;background:radial-gradient(50% 60% at 50% 100%,rgba(61,220,132,.18),transparent 70%)}
+.final img.logo{width:170px;margin:0 auto 30px;animation:boia2 6s ease-in-out infinite}
+@keyframes boia2{50%{transform:translateY(-10px)}}
+.final .lead{margin:22px auto 36px}
+.final .acoes{justify-content:center}
+.redes{display:flex;justify-content:center;gap:12px;margin-top:40px}
+.redes a{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--borda);transition:background .25s,transform .25s}
+.redes a:hover{background:var(--neon);color:#06110b;transform:translateY(-3px)}
+.redes svg{width:22px;height:22px}
+footer{border-top:1px solid var(--borda);padding:30px 0;color:var(--cinza);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* ampliar */
+dialog{border:0;padding:0;background:transparent;color:var(--gelo);width:100%;height:100%;max-width:100%;max-height:100%}
+dialog::backdrop{background:rgba(3,9,6,.94);backdrop-filter:blur(6px)}
+.lb{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:16px}
+.lb-topo{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:4px 8px 12px}
+.lb-topo b{font:800 18px/1.2 var(--display);text-transform:uppercase}
+.lb-topo small{display:block;color:var(--neon);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.lb-palco{overflow:auto;display:flex;justify-content:center;align-items:flex-start;border-radius:12px}
+.lb-palco img{max-width:min(100%,900px);height:auto;border-radius:10px;animation:entra .35s ease-out}
+@keyframes entra{from{opacity:.0;transform:scale(.97)}}
+.lb-nav{display:flex;justify-content:center;align-items:center;gap:16px;padding-top:12px}
+.lb button{border:0;cursor:pointer;color:var(--gelo);background:rgba(238,244,240,.08);box-shadow:inset 0 0 0 1px var(--borda);border-radius:999px;height:48px;min-width:48px;padding:0 18px;font:700 14px/1 var(--corpo)}
+.lb button:hover{background:var(--neon);color:#06110b}
+.lb-conta{font-variant-numeric:tabular-nums;color:var(--cinza);font-size:14px;min-width:70px;text-align:center}
+
+/* entrada na rolagem (só onde o navegador suporta; sem suporte, tudo já aparece) */
+@supports (animation-timeline:view()){
+  .sobe{animation:sobe linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+  @keyframes sobe{from{opacity:.15;transform:translateY(50px)}to{opacity:1;transform:none}}
+  .trilha i{animation:enche linear both;animation-timeline:view();animation-range:entry 20% cover 45%}
+  @keyframes enche{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+
+@media (max-width:980px){
+  nav a.l{display:none}
+  .abertura .grade,.quem .grade,.funil-grade,.faq .grade,.planos .grade{grid-template-columns:1fr}
+  .retrato{margin:0 -24px;width:calc(100% + 48px)}
+  .perto .grade{grid-template-columns:1fr;gap:0}
+  .foto-perto{order:-1;margin:0 -24px -40px;width:calc(100% + 48px)}
+  .retrato figcaption{left:24px;bottom:14px}
+  .abertura{flex-direction:column;align-items:stretch;padding-top:78px}
+  .palco{position:relative;right:auto;order:-1;width:100%;max-width:none;aspect-ratio:auto;height:min(100vw,620px);margin-bottom:-90px}
+  .palco .foto{object-position:50% 30%;
+    -webkit-mask-image:linear-gradient(0deg,transparent 0%,rgba(0,0,0,.5) 15%,#000 38%),linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%);
+    mask-image:linear-gradient(0deg,transparent 0%,rgba(0,0,0,.5) 15%,#000 38%),linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%)}
+  .palco::after{display:none}
+  .cracha{bottom:70px;right:16px}
+  .funil-fixo{position:relative;top:0;height:auto}
+  .funil-fixo svg{max-width:320px}
+  .passos{gap:24px;padding:0}
+  .semana .grade{grid-template-columns:1fr 1fr}
+  .trilha{display:none}
+  .cartoes{grid-template-columns:1fr}
+  .sala .grade{grid-template-columns:1fr;gap:48px}
+  .sala-arte{max-width:270px;margin:0 auto}
+  .paredao{height:640px}
+  section{padding:90px 0}
+}
+@media (max-width:560px){
+  .marca span{display:none}
+  .semana .grade{grid-template-columns:1fr}
+  .numeros{gap:24px}
+  .plano{padding:30px 24px}
+  .valor b{font-size:58px}
+  .palco{height:112vw}
+  .rolar{display:none}
+  .cracha{display:none}
+  .fita button{height:160px}
+  details p{padding-right:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .abertura h1 .troca span{opacity:0}
+  .abertura h1 .troca span:first-child{opacity:1}
+  .gramado .traco{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+
+<header id="topo">
+  <div class="wrap topo">
+    <a class="marca" href="#inicio" aria-label="Início"><img src="f/logo_tcc_branco.png" alt="Logo TCC" width="520" height="436"><span>Treinando Campeões<br>de Cartola</span></a>
+    <nav aria-label="Seções">
+      <a class="l" href="#quem">O projeto</a>
+      <a class="l" href="#funil">Método</a>
+      <a class="l" href="#portfolio">Portfólio</a>
+      <a class="l" href="#planos">Planos</a>
+      <a class="l" href="#perguntas">Dúvidas</a>
+      <a class="btn ouro-b" href="#planos">Quero assinar</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+
+<section class="abertura">
+  <div class="gramado" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <rect class="traco" x="60" y="60" width="1480" height="780" rx="6"/>
+      <line class="traco" x1="800" y1="60" x2="800" y2="840"/>
+      <circle class="traco" cx="800" cy="450" r="130"/>
+      <rect class="traco" x="60" y="250" width="230" height="400"/>
+      <rect class="traco" x="1310" y="250" width="230" height="400"/>
+      <rect class="traco" x="60" y="350" width="80" height="200"/>
+      <rect class="traco" x="1460" y="350" width="80" height="200"/>
+    </svg>
+  </div>
+  <figure class="palco">
+    <picture><source media="(max-width:980px)" srcset="f/sorriso-grande.webp" width="1672" height="941"><img class="foto" src="f/sorriso-hero.webp" alt="Renato Varges" width="1337" height="941"></picture>
+    <figcaption class="cracha"><img src="f/logo_tcc_branco.png" alt="" width="520" height="436"><span><b>Prof. Renato Varges</b>Analista de dados de futebol</span></figcaption>
+  </figure>
+  <div class="wrap grade">
+    <div>
+      <span class="selo-temp"><i class="pulso"></i>Temporada 2027 · inscrições abertas</span>
+      <h1>Escale com <span class="troca"><span>método</span><span>dados</span><span>critério</span></span><br>não com palpite</h1>
+      <p class="lead">No TCC, você estuda a cada rodada junto comigo: os jogos, os jogadores e o melhor perfil pra sua escalação, até conseguir decidir o seu time sozinho.</p>
+      <div class="acoes">
+        <a class="btn ouro-b" href="#planos">Ver planos 2027 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn linha" href="#portfolio">Ver o material</a>
+      </div>
+      <div class="numeros">
+        <div><b data-conta="38">38</b><small>rodadas completas</small></div>
+        <div><b data-conta="20" data-mais>+20</b><small>materiais por rodada</small></div>
+        <div><b data-conta="4">4</b><small>etapas por rodada</small></div>
+      </div>
+    </div>
+  </div>
+  <a class="rolar" href="#vitrine"><i></i>Role</a>
+</section>
+
+<section class="vitrine" id="vitrine" aria-label="Artes produzidas pelo TCC">
+  <p class="olho">Conteúdo básico por rodada</p>
+  <div class="fita"><button type="button" data-arte="semaforo_fla" aria-label="Ampliar: Semáforo Premium · Flamengo x Chapecoense"><img src="a/semaforo_fla-p.webp" alt="Semáforo Premium · Flamengo x Chapecoense" width="640" height="983" loading="lazy" decoding="async"></button><button type="button" data-arte="mapa_fla" aria-label="Ampliar: Mapa de Gols · Flamengo"><img src="a/mapa_fla-p.webp" alt="Mapa de Gols · Flamengo" width="640" height="580" loading="lazy" decoding="async"></button><button type="button" data-arte="time_tcc" aria-label="Ampliar: Time exclusivo TCC"><img src="a/time_tcc-p.webp" alt="Time exclusivo TCC" width="640" height="1138" loading="lazy" decoding="async"></button><button type="button" data-arte="radar_resumo" aria-label="Ampliar: Radar de objetivos · Resumo dos confrontos"><img src="a/radar_resumo-p.webp" alt="Radar de objetivos · Resumo dos confrontos" width="640" height="808" loading="lazy" decoding="async"></button><button type="button" data-arte="mont_def" aria-label="Ampliar: Montagem defensiva"><img src="a/mont_def-p.webp" alt="Montagem defensiva" width="487" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="semaforo_pal" aria-label="Ampliar: Semáforo Premium · Palmeiras x Coritiba"><img src="a/semaforo_pal-p.webp" alt="Semáforo Premium · Palmeiras x Coritiba" width="640" height="983" loading="lazy" decoding="async"></button><button type="button" data-arte="ind_ata" aria-label="Ampliar: Indicações · Atacantes"><img src="a/ind_ata-p.webp" alt="Indicações · Atacantes" width="640" height="1089" loading="lazy" decoding="async"></button><button type="button" data-arte="mapa_geral" aria-label="Ampliar: Campinho geral da rodada"><img src="a/mapa_geral-p.webp" alt="Campinho geral da rodada" width="640" height="598" loading="lazy" decoding="async"></button><button type="button" data-arte="base" aria-label="Ampliar: Base da escalação"><img src="a/base-p.webp" alt="Base da escalação" width="640" height="320" loading="lazy" decoding="async"></button><button type="button" data-arte="bola_parada" aria-label="Ampliar: Quem bate a bola parada"><img src="a/bola_parada-p.webp" alt="Quem bate a bola parada" width="640" height="610" loading="lazy" decoding="async"></button><button type="button" data-arte="raiox_pal" aria-label="Ampliar: Raio X · Palmeiras x Coritiba"><img src="a/raiox_pal-p.webp" alt="Raio X · Palmeiras x Coritiba" width="640" height="753" loading="lazy" decoding="async"></button><button type="button" data-arte="mont_of" aria-label="Ampliar: Montagem ofensiva"><img src="a/mont_of-p.webp" alt="Montagem ofensiva" width="418" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="jogos_final" aria-label="Ampliar: Jogos da rodada final"><img src="a/jogos_final-p.webp" alt="Jogos da rodada final" width="640" height="1138" loading="lazy" decoding="async"></button><button type="button" data-arte="tabela_mei" aria-label="Ampliar: Tabela estatística · Meias"><img src="a/tabela_mei-p.webp" alt="Tabela estatística · Meias" width="640" height="481" loading="lazy" decoding="async"></button><button type="button" data-arte="ind_gol" aria-label="Ampliar: Indicações · Goleiros"><img src="a/ind_gol-p.webp" alt="Indicações · Goleiros" width="640" height="1278" loading="lazy" decoding="async"></button><button type="button" data-arte="rodada38" aria-label="Ampliar: Guia de transmissão"><img src="a/rodada38-p.webp" alt="Guia de transmissão" width="640" height="853" loading="lazy" decoding="async"></button><button type="button" data-arte="cronograma" aria-label="Ampliar: Cronograma da rodada"><img src="a/cronograma-p.webp" alt="Cronograma da rodada" width="640" height="948" loading="lazy" decoding="async"></button><button type="button" data-arte="semaforo_fla" tabindex="-1" aria-hidden="true"><img src="a/semaforo_fla-p.webp" alt="Semáforo Premium · Flamengo x Chapecoense" width="640" height="983" loading="lazy" decoding="async"></button><button type="button" data-arte="mapa_fla" tabindex="-1" aria-hidden="true"><img src="a/mapa_fla-p.webp" alt="Mapa de Gols · Flamengo" width="640" height="580" loading="lazy" decoding="async"></button><button type="button" data-arte="time_tcc" tabindex="-1" aria-hidden="true"><img src="a/time_tcc-p.webp" alt="Time exclusivo TCC" width="640" height="1138" loading="lazy" decoding="async"></button><button type="button" data-arte="radar_resumo" tabindex="-1" aria-hidden="true"><img src="a/radar_resumo-p.webp" alt="Radar de objetivos · Resumo dos confrontos" width="640" height="808" loading="lazy" decoding="async"></button><button type="button" data-arte="mont_def" tabindex="-1" aria-hidden="true"><img src="a/mont_def-p.webp" alt="Montagem defensiva" width="487" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="semaforo_pal" tabindex="-1" aria-hidden="true"><img src="a/semaforo_pal-p.webp" alt="Semáforo Premium · Palmeiras x Coritiba" width="640" height="983" loading="lazy" decoding="async"></button><button type="button" data-arte="ind_ata" tabindex="-1" aria-hidden="true"><img src="a/ind_ata-p.webp" alt="Indicações · Atacantes" width="640" height="1089" loading="lazy" decoding="async"></button><button type="button" data-arte="mapa_geral" tabindex="-1" aria-hidden="true"><img src="a/mapa_geral-p.webp" alt="Campinho geral da rodada" width="640" height="598" loading="lazy" decoding="async"></button><button type="button" data-arte="base" tabindex="-1" aria-hidden="true"><img src="a/base-p.webp" alt="Base da escalação" width="640" height="320" loading="lazy" decoding="async"></button><button type="button" data-arte="bola_parada" tabindex="-1" aria-hidden="true"><img src="a/bola_parada-p.webp" alt="Quem bate a bola parada" width="640" height="610" loading="lazy" decoding="async"></button><button type="button" data-arte="raiox_pal" tabindex="-1" aria-hidden="true"><img src="a/raiox_pal-p.webp" alt="Raio X · Palmeiras x Coritiba" width="640" height="753" loading="lazy" decoding="async"></button><button type="button" data-arte="mont_of" tabindex="-1" aria-hidden="true"><img src="a/mont_of-p.webp" alt="Montagem ofensiva" width="418" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="jogos_final" tabindex="-1" aria-hidden="true"><img src="a/jogos_final-p.webp" alt="Jogos da rodada final" width="640" height="1138" loading="lazy" decoding="async"></button><button type="button" data-arte="tabela_mei" tabindex="-1" aria-hidden="true"><img src="a/tabela_mei-p.webp" alt="Tabela estatística · Meias" width="640" height="481" loading="lazy" decoding="async"></button><button type="button" data-arte="ind_gol" tabindex="-1" aria-hidden="true"><img src="a/ind_gol-p.webp" alt="Indicações · Goleiros" width="640" height="1278" loading="lazy" decoding="async"></button><button type="button" data-arte="rodada38" tabindex="-1" aria-hidden="true"><img src="a/rodada38-p.webp" alt="Guia de transmissão" width="640" height="853" loading="lazy" decoding="async"></button><button type="button" data-arte="cronograma" tabindex="-1" aria-hidden="true"><img src="a/cronograma-p.webp" alt="Cronograma da rodada" width="640" height="948" loading="lazy" decoding="async"></button></div>
+  <div class="fita volta"><button type="button" data-arte="xg_analise" aria-label="Ampliar: Análise de XG e XGA"><img src="a/xg_analise-p.webp" alt="Análise de XG e XGA" width="640" height="830" loading="lazy" decoding="async"></button><button type="button" data-arte="ranking_ata" aria-label="Ampliar: Top atacantes da rodada"><img src="a/ranking_ata-p.webp" alt="Top atacantes da rodada" width="640" height="762" loading="lazy" decoding="async"></button><button type="button" data-arte="pos_cfc" aria-label="Ampliar: Pós-rodada · Coritiba x Flamengo"><img src="a/pos_cfc-p.webp" alt="Pós-rodada · Coritiba x Flamengo" width="473" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="tabela_ata" aria-label="Ampliar: Tabela estatística · Atacantes"><img src="a/tabela_ata-p.webp" alt="Tabela estatística · Atacantes" width="640" height="481" loading="lazy" decoding="async"></button><button type="button" data-arte="perfis_result" aria-label="Ampliar: Resultado dos perfis de escalação"><img src="a/perfis_result-p.webp" alt="Resultado dos perfis de escalação" width="640" height="800" loading="lazy" decoding="async"></button><button type="button" data-arte="pontos_fla" aria-label="Ampliar: Pontos e média básica por mando"><img src="a/pontos_fla-p.webp" alt="Pontos e média básica por mando" width="640" height="790" loading="lazy" decoding="async"></button><button type="button" data-arte="arbitragem" aria-label="Ampliar: Análise de arbitragem"><img src="a/arbitragem-p.webp" alt="Análise de arbitragem" width="640" height="800" loading="lazy" decoding="async"></button><button type="button" data-arte="feedback" aria-label="Ampliar: Como foram minhas indicações"><img src="a/feedback-p.webp" alt="Como foram minhas indicações" width="640" height="994" loading="lazy" decoding="async"></button><button type="button" data-arte="xg_evid" aria-label="Ampliar: Evidências de XG e XGA"><img src="a/xg_evid-p.webp" alt="Evidências de XG e XGA" width="640" height="1021" loading="lazy" decoding="async"></button><button type="button" data-arte="perfil_ninja" aria-label="Ampliar: Perfil Ninja"><img src="a/perfil_ninja-p.webp" alt="Perfil Ninja" width="640" height="533" loading="lazy" decoding="async"></button><button type="button" data-arte="radar_clubes" aria-label="Ampliar: Radar de objetivos · Clubes"><img src="a/radar_clubes-p.webp" alt="Radar de objetivos · Clubes" width="610" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="ranking_mei" aria-label="Ampliar: Top meias da rodada"><img src="a/ranking_mei-p.webp" alt="Top meias da rodada" width="640" height="762" loading="lazy" decoding="async"></button><button type="button" data-arte="time_val" aria-label="Ampliar: Time valorização"><img src="a/time_val-p.webp" alt="Time valorização" width="640" height="1138" loading="lazy" decoding="async"></button><button type="button" data-arte="cenarios" aria-label="Ampliar: O que cada time precisa"><img src="a/cenarios-p.webp" alt="O que cada time precisa" width="605" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="perfil_escudo" aria-label="Ampliar: Perfil Escudo"><img src="a/perfil_escudo-p.webp" alt="Perfil Escudo" width="640" height="533" loading="lazy" decoding="async"></button><button type="button" data-arte="time_h2h" aria-label="Ampliar: Time H2H Scout"><img src="a/time_h2h-p.webp" alt="Time H2H Scout" width="640" height="1097" loading="lazy" decoding="async"></button><button type="button" data-arte="dicas" aria-label="Ampliar: Dicas por posição"><img src="a/dicas-p.webp" alt="Dicas por posição" width="525" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="xg_analise" tabindex="-1" aria-hidden="true"><img src="a/xg_analise-p.webp" alt="Análise de XG e XGA" width="640" height="830" loading="lazy" decoding="async"></button><button type="button" data-arte="ranking_ata" tabindex="-1" aria-hidden="true"><img src="a/ranking_ata-p.webp" alt="Top atacantes da rodada" width="640" height="762" loading="lazy" decoding="async"></button><button type="button" data-arte="pos_cfc" tabindex="-1" aria-hidden="true"><img src="a/pos_cfc-p.webp" alt="Pós-rodada · Coritiba x Flamengo" width="473" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="tabela_ata" tabindex="-1" aria-hidden="true"><img src="a/tabela_ata-p.webp" alt="Tabela estatística · Atacantes" width="640" height="481" loading="lazy" decoding="async"></button><button type="button" data-arte="perfis_result" tabindex="-1" aria-hidden="true"><img src="a/perfis_result-p.webp" alt="Resultado dos perfis de escalação" width="640" height="800" loading="lazy" decoding="async"></button><button type="button" data-arte="pontos_fla" tabindex="-1" aria-hidden="true"><img src="a/pontos_fla-p.webp" alt="Pontos e média básica por mando" width="640" height="790" loading="lazy" decoding="async"></button><button type="button" data-arte="arbitragem" tabindex="-1" aria-hidden="true"><img src="a/arbitragem-p.webp" alt="Análise de arbitragem" width="640" height="800" loading="lazy" decoding="async"></button><button type="button" data-arte="feedback" tabindex="-1" aria-hidden="true"><img src="a/feedback-p.webp" alt="Como foram minhas indicações" width="640" height="994" loading="lazy" decoding="async"></button><button type="button" data-arte="xg_evid" tabindex="-1" aria-hidden="true"><img src="a/xg_evid-p.webp" alt="Evidências de XG e XGA" width="640" height="1021" loading="lazy" decoding="async"></button><button type="button" data-arte="perfil_ninja" tabindex="-1" aria-hidden="true"><img src="a/perfil_ninja-p.webp" alt="Perfil Ninja" width="640" height="533" loading="lazy" decoding="async"></button><button type="button" data-arte="radar_clubes" tabindex="-1" aria-hidden="true"><img src="a/radar_clubes-p.webp" alt="Radar de objetivos · Clubes" width="610" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="ranking_mei" tabindex="-1" aria-hidden="true"><img src="a/ranking_mei-p.webp" alt="Top meias da rodada" width="640" height="762" loading="lazy" decoding="async"></button><button type="button" data-arte="time_val" tabindex="-1" aria-hidden="true"><img src="a/time_val-p.webp" alt="Time valorização" width="640" height="1138" loading="lazy" decoding="async"></button><button type="button" data-arte="cenarios" tabindex="-1" aria-hidden="true"><img src="a/cenarios-p.webp" alt="O que cada time precisa" width="605" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="perfil_escudo" tabindex="-1" aria-hidden="true"><img src="a/perfil_escudo-p.webp" alt="Perfil Escudo" width="640" height="533" loading="lazy" decoding="async"></button><button type="button" data-arte="time_h2h" tabindex="-1" aria-hidden="true"><img src="a/time_h2h-p.webp" alt="Time H2H Scout" width="640" height="1097" loading="lazy" decoding="async"></button><button type="button" data-arte="dicas" tabindex="-1" aria-hidden="true"><img src="a/dicas-p.webp" alt="Dicas por posição" width="525" height="1400" loading="lazy" decoding="async"></button></div>
+</section>
+
+<section class="quem" id="quem">
+  <div class="wrap grade">
+    <div class="caixa-ret sobe">
+      <figure class="retrato">
+        <img src="f/joinha2.webp" alt="Renato Varges no estúdio, fazendo joinha" width="1300" height="1045" loading="lazy">
+        <figcaption><img src="f/logo_tcc_branco.png" alt="" width="520" height="436"><span><b>Renato Varges</b>Criador do TCC</span></figcaption>
+      </figure>
+    </div>
+    <div>
+      <p class="olho">O projeto</p>
+      <h2 class="sobe">Eu entrego a causa, <span class="verde">não o efeito</span></h2>
+      <p class="lead" style="margin-top:24px">Não prometo o que não garanto entregar. Não vendo mitada toda rodada nem time impecável. Meu compromisso é entregar um conteúdo de qualidade e analisar profissionalmente tudo junto com você, até você se transformar num especialista.</p>
+      <div class="pilares">
+        <div class="pilar sobe">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span>
+          <div><h3>Dado como ferramenta</h3><p>Dados não mostram tudo. Números sem contexto atrapalham mais do que ajudam. É preciso aprender a enxergar cenários, analisar tendências e dosar riscos. Só assim você fundamenta cada escolha.</p></div>
+        </div>
+        <div class="pilar sobe">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></svg></span>
+          <div><h3>Etapa por etapa</h3><p>Nosso conteúdo é sistemático e entregue com a antecedência necessária para favorecer cada etapa de estudo: os confrontos, os jogadores e, por fim, a escalação final do time.</p></div>
+        </div>
+        <div class="pilar sobe">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg></span>
+          <div><h3>Transparência e seriedade</h3><p>Você acompanha minhas decisões, vê meus times, o objetivo de cada um, o que funcionou e o que não funcionou na rodada.</p></div>
+        </div>
+      </div>
+      <blockquote class="frase sobe">Meu objetivo não é gerar dependência nos meus alunos, mas dar as ferramentas e os métodos para eles voarem mais alto que eu.<cite>Renato Varges</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="funil" id="funil">
+  <div class="wrap">
+    <div class="funil-cab">
+      <p class="olho">O método</p>
+      <h2 class="sobe">O funil de <span class="verde">escalação</span></h2>
+      <p class="lead" style="margin-top:22px">Toda rodada passa pelas mesmas quatro etapas. Você vai do geral para o específico e chega ao fechamento com a maior parte das dúvidas resolvidas.</p>
+    </div>
+    <div class="funil-grade">
+      <div class="funil-fixo">
+        <svg viewBox="0 0 440 470" role="img" aria-label="Funil com as quatro etapas">
+          <defs>
+            <linearGradient id="gv" x1="0" x2="1"><stop offset="0" stop-color="#5df29b"/><stop offset="1" stop-color="#22b864"/></linearGradient>
+            <linearGradient id="go" x1="0" x2="1"><stop offset="0" stop-color="#f4d47b"/><stop offset="1" stop-color="#d09a2c"/></linearGradient>
+          </defs>
+          <g class="camada" data-i="0"><path d="M10 10h420l-42 92H52z" fill="url(#gv)"/><text x="220" y="64" text-anchor="middle">Pós-rodada</text></g>
+          <g class="camada" data-i="1"><path d="M58 118h324l-42 92H100z" fill="url(#gv)"/><text x="220" y="172" text-anchor="middle">Jogos</text></g>
+          <g class="camada" data-i="2"><path d="M106 226h228l-42 92H148z" fill="url(#gv)"/><text x="220" y="280" text-anchor="middle">Jogadores</text></g>
+          <g class="camada" data-i="3"><path d="M154 334h132l-66 128z" fill="url(#go)"/><text x="220" y="384" text-anchor="middle" style="font-size:15px">Escalação</text></g>
+        </svg>
+      </div>
+      <div class="passos">
+        <article class="passo" data-i="0">
+          <span class="n">01</span>
+          <h3>Pós-rodada</h3>
+          <p>Antes de olhar para a frente, você entende o que aconteceu: jogo a jogo, quem pontuou, o que deu certo, o que deu errado e o que muda para a próxima.</p>
+          <ul><li>Comentário em áudio de cada jogo</li><li>Pontuação de todos os jogadores</li><li>Rendimento das dicas</li><li>Resultado dos perfis</li></ul>
+          <div class="mini"><button type="button" data-arte="pos_cfc" aria-label="Ampliar: Pós-rodada · Coritiba x Flamengo"><img src="a/pos_cfc-p.webp" alt="Pós-rodada · Coritiba x Flamengo" width="473" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="feedback" aria-label="Ampliar: Como foram minhas indicações"><img src="a/feedback-p.webp" alt="Como foram minhas indicações" width="640" height="994" loading="lazy" decoding="async"></button><button type="button" data-arte="perfis_result" aria-label="Ampliar: Resultado dos perfis de escalação"><img src="a/perfis_result-p.webp" alt="Resultado dos perfis de escalação" width="640" height="800" loading="lazy" decoding="async"></button></div>
+        </article>
+        <article class="passo" data-i="1">
+          <span class="n">02</span>
+          <h3>Análise dos jogos</h3>
+          <p>Você entende o cenário da rodada e cada confronto: quem tem mais chance de vencer, quem deve criar mais, onde estão os riscos. Jogador só entra depois.</p>
+          <ul><li>Probabilidades</li><li>Semáforo e Semáforo Premium</li><li>XG e XGA</li><li>Radar de objetivos</li><li>Arbitragem</li></ul>
+          <div class="mini"><button type="button" data-arte="semaforo_fla" aria-label="Ampliar: Semáforo Premium · Flamengo x Chapecoense"><img src="a/semaforo_fla-p.webp" alt="Semáforo Premium · Flamengo x Chapecoense" width="640" height="983" loading="lazy" decoding="async"></button><button type="button" data-arte="xg_analise" aria-label="Ampliar: Análise de XG e XGA"><img src="a/xg_analise-p.webp" alt="Análise de XG e XGA" width="640" height="830" loading="lazy" decoding="async"></button><button type="button" data-arte="radar_resumo" aria-label="Ampliar: Radar de objetivos · Resumo dos confrontos"><img src="a/radar_resumo-p.webp" alt="Radar de objetivos · Resumo dos confrontos" width="640" height="808" loading="lazy" decoding="async"></button></div>
+        </article>
+        <article class="passo" data-i="2">
+          <span class="n">03</span>
+          <h3>Análise dos jogadores</h3>
+          <p>Você cruza o que cada jogador costuma fazer com o que o adversário costuma ceder, em casa ou fora, até fechar uma lista curta por posição.</p>
+          <ul><li>Tabelas estatísticas</li><li>Rankings de pontos e média básica</li><li>Mapa de Gols e Raio X</li><li>Bola parada</li></ul>
+          <div class="mini"><button type="button" data-arte="tabela_ata" aria-label="Ampliar: Tabela estatística · Atacantes"><img src="a/tabela_ata-p.webp" alt="Tabela estatística · Atacantes" width="640" height="481" loading="lazy" decoding="async"></button><button type="button" data-arte="mapa_fla" aria-label="Ampliar: Mapa de Gols · Flamengo"><img src="a/mapa_fla-p.webp" alt="Mapa de Gols · Flamengo" width="640" height="580" loading="lazy" decoding="async"></button><button type="button" data-arte="ranking_ata" aria-label="Ampliar: Top atacantes da rodada"><img src="a/ranking_ata-p.webp" alt="Top atacantes da rodada" width="640" height="762" loading="lazy" decoding="async"></button></div>
+        </article>
+        <article class="passo" data-i="3">
+          <span class="n">04</span>
+          <h3>Montagem e escalação</h3>
+          <p>Aqui entra a sua situação: o tipo de liga, a sua posição nela, quanto você pode arriscar. A mesma análise vira times diferentes para objetivos diferentes.</p>
+          <ul><li>Montagem defensiva e ofensiva</li><li>Indicações por posição</li><li>Base da rodada</li><li>Times do TCC</li></ul>
+          <div class="mini"><button type="button" data-arte="mont_def" aria-label="Ampliar: Montagem defensiva"><img src="a/mont_def-p.webp" alt="Montagem defensiva" width="487" height="1400" loading="lazy" decoding="async"></button><button type="button" data-arte="ind_ata" aria-label="Ampliar: Indicações · Atacantes"><img src="a/ind_ata-p.webp" alt="Indicações · Atacantes" width="640" height="1089" loading="lazy" decoding="async"></button><button type="button" data-arte="time_tcc" aria-label="Ampliar: Time exclusivo TCC"><img src="a/time_tcc-p.webp" alt="Time exclusivo TCC" width="640" height="1138" loading="lazy" decoding="async"></button></div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="semana" id="semana">
+  <div class="wrap">
+    <p class="olho">Exemplo real · Rodada 38</p>
+    <h2 class="sobe">Uma semana <span class="ouro">de rodada</span></h2>
+    <p class="lead" style="margin-top:22px">Toda rodada começa com um cronograma: o que sai em cada dia e o horário das lives. Assim você se organiza.</p>
+    <div class="grade">
+      <div class="trilha" aria-hidden="true"><i></i></div>
+      <div class="dia sobe">
+        <h3>Segunda</h3><small>30/11</small>
+        <ul><li>Análise pós-rodada</li><li>Rendimento das dicas</li><li>Análise do Semáforo</li><li>Semáforo Premium</li></ul>
+      </div>
+      <div class="dia sobe">
+        <h3>Terça</h3><small>01/12</small>
+        <ul><li>XG e XGA</li><li>Montagem defensiva e ofensiva</li><li>Pontos e média básica</li><li>Tabelas estatísticas</li><li>Jogadores em alta</li><li>Dicas, base e prévia dos times</li></ul>
+        <span class="live">Live TCC · 18h</span>
+      </div>
+      <div class="dia sobe fecha">
+        <h3>Quarta</h3><small>02/12</small>
+        <ul><li>Mapa de Gols</li><li>Comparativos</li><li>Cobradores de bola parada</li><li>Arbitragem</li><li>Notícias e escalações finais</li></ul>
+        <span class="live">Live TCC · 17h</span>
+      </div>
+      <div class="dia sobe fecha">
+        <h3>Fechamento</h3><small>Quarta, 02/12</small>
+        <div class="relogio"><b>21h29</b><p>Mercado fecha. Até aqui, a maior parte das escolhas já está resolvida.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="portfolio" id="portfolio">
+  <div class="wrap">
+    <div class="port-cab">
+      <div>
+        <p class="olho">Portfólio</p>
+        <h2 class="sobe">O material, <span class="verde">por dentro</span></h2>
+      </div>
+      <p class="lead" style="max-width:44ch">Artes das rodadas 37 e 38 de 2026, do jeito que chegaram aos alunos. Toque em qualquer uma para ampliar.</p>
+    </div>
+    <div class="filtros" role="group" aria-label="Filtrar por etapa"><button type="button" data-f="todos" aria-pressed="true">Todos<span>34</span></button><button type="button" data-f="pos" aria-pressed="false">Pós-rodada<span>4</span></button><button type="button" data-f="jogos" aria-pressed="false">Análise dos jogos<span>10</span></button><button type="button" data-f="jog" aria-pressed="false">Análise dos jogadores<span>9</span></button><button type="button" data-f="mont" aria-pressed="false">Montagem e escalação<span>11</span></button></div>
+    <div class="mural" id="mural"><figure class="peca" data-c="jogos" style="margin:0 0 18px"><button type="button" data-arte="semaforo_fla" aria-label="Ampliar: Semáforo Premium · Flamengo x Chapecoense"><img src="a/semaforo_fla-p.webp" alt="Semáforo Premium · Flamengo x Chapecoense" width="640" height="983" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogos</small><b>Semáforo Premium · Flamengo x Chapecoense</b></span></button></figure><figure class="peca" data-c="jogos" style="margin:0 0 18px"><button type="button" data-arte="xg_analise" aria-label="Ampliar: Análise de XG e XGA"><img src="a/xg_analise-p.webp" alt="Análise de XG e XGA" width="640" height="830" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogos</small><b>Análise de XG e XGA</b></span></button></figure><figure class="peca" data-c="jog" style="margin:0 0 18px"><button type="button" data-arte="mapa_fla" aria-label="Ampliar: Mapa de Gols · Flamengo"><img src="a/mapa_fla-p.webp" alt="Mapa de Gols · Flamengo" width="640" height="580" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogadores</small><b>Mapa de Gols · Flamengo</b></span></button></figure><figure class="peca" data-c="jog" style="margin:0 0 18px"><button type="button" data-arte="ranking_ata" aria-label="Ampliar: Top atacantes da rodada"><img src="a/ranking_ata-p.webp" alt="Top atacantes da rodada" width="640" height="762" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogadores</small><b>Top atacantes da rodada</b></span></button></figure><figure class="peca" data-c="mont" style="margin:0 0 18px"><button type="button" data-arte="time_tcc" aria-label="Ampliar: Time exclusivo TCC"><img src="a/time_tcc-p.webp" alt="Time exclusivo TCC" width="640" height="1138" loading="lazy" decoding="async"><span class="rotulo"><small>Montagem e escalação</small><b>Time exclusivo TCC</b></span></button></figure><figure class="peca" data-c="pos" style="margin:0 0 18px"><button type="button" data-arte="pos_cfc" aria-label="Ampliar: Pós-rodada · Coritiba x Flamengo"><img src="a/pos_cfc-p.webp" alt="Pós-rodada · Coritiba x Flamengo" width="473" height="1400" loading="lazy" decoding="async"><span class="rotulo"><small>Pós-rodada</small><b>Pós-rodada · Coritiba x Flamengo</b></span></button></figure><figure class="peca" data-c="jogos" style="margin:0 0 18px"><button type="button" data-arte="radar_resumo" aria-label="Ampliar: Radar de objetivos · Resumo dos confrontos"><img src="a/radar_resumo-p.webp" alt="Radar de objetivos · Resumo dos confrontos" width="640" height="808" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogos</small><b>Radar de objetivos · Resumo dos confrontos</b></span></button></figure><figure class="peca" data-c="jog" style="margin:0 0 18px"><button type="button" data-arte="tabela_ata" aria-label="Ampliar: Tabela estatística · Atacantes"><img src="a/tabela_ata-p.webp" alt="Tabela estatística · Atacantes" width="640" height="481" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogadores</small><b>Tabela estatística · Atacantes</b></span></button></figure><figure class="peca" data-c="mont" style="margin:0 0 18px"><button type="button" data-arte="mont_def" aria-label="Ampliar: Montagem defensiva"><img src="a/mont_def-p.webp" alt="Montagem defensiva" width="487" height="1400" loading="lazy" decoding="async"><span class="rotulo"><small>Montagem e escalação</small><b>Montagem defensiva</b></span></button></figure><figure class="peca" data-c="pos" style="margin:0 0 18px"><button type="button" data-arte="perfis_result" aria-label="Ampliar: Resultado dos perfis de escalação"><img src="a/perfis_result-p.webp" alt="Resultado dos perfis de escalação" width="640" height="800" loading="lazy" decoding="async"><span class="rotulo"><small>Pós-rodada</small><b>Resultado dos perfis de escalação</b></span></button></figure><figure class="peca" data-c="jogos" style="margin:0 0 18px"><button type="button" data-arte="semaforo_pal" aria-label="Ampliar: Semáforo Premium · Palmeiras x Coritiba"><img src="a/semaforo_pal-p.webp" alt="Semáforo Premium · Palmeiras x Coritiba" width="640" height="983" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogos</small><b>Semáforo Premium · Palmeiras x Coritiba</b></span></button></figure><figure class="peca" data-c="jog" style="margin:0 0 18px"><button type="button" data-arte="pontos_fla" aria-label="Ampliar: Pontos e média básica por mando"><img src="a/pontos_fla-p.webp" alt="Pontos e média básica por mando" width="640" height="790" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogadores</small><b>Pontos e média básica por mando</b></span></button></figure><figure class="peca" data-c="mont" style="margin:0 0 18px"><button type="button" data-arte="ind_ata" aria-label="Ampliar: Indicações · Atacantes"><img src="a/ind_ata-p.webp" alt="Indicações · Atacantes" width="640" height="1089" loading="lazy" decoding="async"><span class="rotulo"><small>Montagem e escalação</small><b>Indicações · Atacantes</b></span></button></figure><figure class="peca" data-c="jogos" style="margin:0 0 18px"><button type="button" data-arte="arbitragem" aria-label="Ampliar: Análise de arbitragem"><img src="a/arbitragem-p.webp" alt="Análise de arbitragem" width="640" height="800" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogos</small><b>Análise de arbitragem</b></span></button></figure><figure class="peca" data-c="jog" style="margin:0 0 18px"><button type="button" data-arte="mapa_geral" aria-label="Ampliar: Campinho geral da rodada"><img src="a/mapa_geral-p.webp" alt="Campinho geral da rodada" width="640" height="598" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogadores</small><b>Campinho geral da rodada</b></span></button></figure><figure class="peca" data-c="pos" style="margin:0 0 18px"><button type="button" data-arte="feedback" aria-label="Ampliar: Como foram minhas indicações"><img src="a/feedback-p.webp" alt="Como foram minhas indicações" width="640" height="994" loading="lazy" decoding="async"><span class="rotulo"><small>Pós-rodada</small><b>Como foram minhas indicações</b></span></button></figure><figure class="peca" data-c="mont" style="margin:0 0 18px"><button type="button" data-arte="base" aria-label="Ampliar: Base da escalação"><img src="a/base-p.webp" alt="Base da escalação" width="640" height="320" loading="lazy" decoding="async"><span class="rotulo"><small>Montagem e escalação</small><b>Base da escalação</b></span></button></figure><figure class="peca" data-c="jogos" style="margin:0 0 18px"><button type="button" data-arte="xg_evid" aria-label="Ampliar: Evidências de XG e XGA"><img src="a/xg_evid-p.webp" alt="Evidências de XG e XGA" width="640" height="1021" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogos</small><b>Evidências de XG e XGA</b></span></button></figure><figure class="peca" data-c="jog" style="margin:0 0 18px"><button type="button" data-arte="bola_parada" aria-label="Ampliar: Quem bate a bola parada"><img src="a/bola_parada-p.webp" alt="Quem bate a bola parada" width="640" height="610" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogadores</small><b>Quem bate a bola parada</b></span></button></figure><figure class="peca" data-c="mont" style="margin:0 0 18px"><button type="button" data-arte="perfil_ninja" aria-label="Ampliar: Perfil Ninja"><img src="a/perfil_ninja-p.webp" alt="Perfil Ninja" width="640" height="533" loading="lazy" decoding="async"><span class="rotulo"><small>Montagem e escalação</small><b>Perfil Ninja</b></span></button></figure><figure class="peca" data-c="jog" style="margin:0 0 18px"><button type="button" data-arte="raiox_pal" aria-label="Ampliar: Raio X · Palmeiras x Coritiba"><img src="a/raiox_pal-p.webp" alt="Raio X · Palmeiras x Coritiba" width="640" height="753" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogadores</small><b>Raio X · Palmeiras x Coritiba</b></span></button></figure><figure class="peca" data-c="jogos" style="margin:0 0 18px"><button type="button" data-arte="radar_clubes" aria-label="Ampliar: Radar de objetivos · Clubes"><img src="a/radar_clubes-p.webp" alt="Radar de objetivos · Clubes" width="610" height="1400" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogos</small><b>Radar de objetivos · Clubes</b></span></button></figure><figure class="peca" data-c="mont" style="margin:0 0 18px"><button type="button" data-arte="mont_of" aria-label="Ampliar: Montagem ofensiva"><img src="a/mont_of-p.webp" alt="Montagem ofensiva" width="418" height="1400" loading="lazy" decoding="async"><span class="rotulo"><small>Montagem e escalação</small><b>Montagem ofensiva</b></span></button></figure><figure class="peca" data-c="jog" style="margin:0 0 18px"><button type="button" data-arte="ranking_mei" aria-label="Ampliar: Top meias da rodada"><img src="a/ranking_mei-p.webp" alt="Top meias da rodada" width="640" height="762" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogadores</small><b>Top meias da rodada</b></span></button></figure><figure class="peca" data-c="jogos" style="margin:0 0 18px"><button type="button" data-arte="jogos_final" aria-label="Ampliar: Jogos da rodada final"><img src="a/jogos_final-p.webp" alt="Jogos da rodada final" width="640" height="1138" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogos</small><b>Jogos da rodada final</b></span></button></figure><figure class="peca" data-c="mont" style="margin:0 0 18px"><button type="button" data-arte="time_val" aria-label="Ampliar: Time valorização"><img src="a/time_val-p.webp" alt="Time valorização" width="640" height="1138" loading="lazy" decoding="async"><span class="rotulo"><small>Montagem e escalação</small><b>Time valorização</b></span></button></figure><figure class="peca" data-c="jog" style="margin:0 0 18px"><button type="button" data-arte="tabela_mei" aria-label="Ampliar: Tabela estatística · Meias"><img src="a/tabela_mei-p.webp" alt="Tabela estatística · Meias" width="640" height="481" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogadores</small><b>Tabela estatística · Meias</b></span></button></figure><figure class="peca" data-c="jogos" style="margin:0 0 18px"><button type="button" data-arte="cenarios" aria-label="Ampliar: O que cada time precisa"><img src="a/cenarios-p.webp" alt="O que cada time precisa" width="605" height="1400" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogos</small><b>O que cada time precisa</b></span></button></figure><figure class="peca" data-c="mont" style="margin:0 0 18px"><button type="button" data-arte="ind_gol" aria-label="Ampliar: Indicações · Goleiros"><img src="a/ind_gol-p.webp" alt="Indicações · Goleiros" width="640" height="1278" loading="lazy" decoding="async"><span class="rotulo"><small>Montagem e escalação</small><b>Indicações · Goleiros</b></span></button></figure><figure class="peca" data-c="mont" style="margin:0 0 18px"><button type="button" data-arte="perfil_escudo" aria-label="Ampliar: Perfil Escudo"><img src="a/perfil_escudo-p.webp" alt="Perfil Escudo" width="640" height="533" loading="lazy" decoding="async"><span class="rotulo"><small>Montagem e escalação</small><b>Perfil Escudo</b></span></button></figure><figure class="peca" data-c="jogos" style="margin:0 0 18px"><button type="button" data-arte="rodada38" aria-label="Ampliar: Guia de transmissão"><img src="a/rodada38-p.webp" alt="Guia de transmissão" width="640" height="853" loading="lazy" decoding="async"><span class="rotulo"><small>Análise dos jogos</small><b>Guia de transmissão</b></span></button></figure><figure class="peca" data-c="mont" style="margin:0 0 18px"><button type="button" data-arte="time_h2h" aria-label="Ampliar: Time H2H Scout"><img src="a/time_h2h-p.webp" alt="Time H2H Scout" width="640" height="1097" loading="lazy" decoding="async"><span class="rotulo"><small>Montagem e escalação</small><b>Time H2H Scout</b></span></button></figure><figure class="peca" data-c="pos" style="margin:0 0 18px"><button type="button" data-arte="cronograma" aria-label="Ampliar: Cronograma da rodada"><img src="a/cronograma-p.webp" alt="Cronograma da rodada" width="640" height="948" loading="lazy" decoding="async"><span class="rotulo"><small>Pós-rodada</small><b>Cronograma da rodada</b></span></button></figure><figure class="peca" data-c="mont" style="margin:0 0 18px"><button type="button" data-arte="dicas" aria-label="Ampliar: Dicas por posição"><img src="a/dicas-p.webp" alt="Dicas por posição" width="525" height="1400" loading="lazy" decoding="async"><span class="rotulo"><small>Montagem e escalação</small><b>Dicas por posição</b></span></button></figure></div>
+  </div>
+</section>
+
+<section class="perto" id="perto">
+  <div class="wrap grade">
+    <div>
+      <p class="olho">Proximidade</p>
+      <h2 class="sobe">Perto de quem estuda</h2>
+      <div class="cartoes">
+        <div class="cartao sobe"><h3>Sala de Estudo</h3><p>Seu espaço para perguntar sobre a rodada e o seu time. Veja como funciona logo abaixo.</p></div>
+        <div class="cartao sobe"><h3>Lives</h3><p>Pelo menos duas por rodada: uma de análise profunda, feita com antecedência, e uma de revisão e dúvidas, mais perto do fechamento do mercado. Todas contêm resumo sistemático e ficam salvas.</p></div>
+        <div class="cartao sobe"><h3>Para todos</h3><p>Tudo vem em imagem, áudio e legenda. Você acompanha do jeito que for melhor para você.</p></div>
+      </div>
+    </div>
+    <figure class="foto-perto"><img src="f/vibra2.webp" alt="Renato Varges comemorando" width="1024" height="900" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="sala" id="sala">
+  <div class="wrap grade">
+    <figure class="sala-arte sobe"><img src="f/sala-arte.webp" alt="Arte de abertura da Sala de Estudos da rodada 29" width="641" height="968" loading="lazy"></figure>
+    <div>
+      <p class="olho">Sala de Estudo</p>
+      <h2 class="sobe">Pergunte sobre <span class="verde">o seu time</span></h2>
+      <p class="lead">Um grupo só de alunos, com regras simples. Você conta a sua situação na liga e a gente pensa junto. Estas são perguntas reais da Rodada 29.</p>
+      <div class="chat" id="chat">
+        <div class="msg"><small><b>Aluno do TCC</b>R29 · 10:53</small>Na sua opinião, qual é a melhor defesa para fechar, para quem precisa tirar mais de 50 pontos? Vitória (mesmo com o desfalque do Lucas Halter), Grêmio ou Atlético-MG? Ou vale mesclar duas delas?</div>
+        <div class="msg"><small><b>Aluno do TCC</b>R29 · 10:57</small>Professor, estou com Canobbio RL e, no ataque, Vinícius, Hulk e Guilherme. O senhor acha que deveria ir com o Serna no lugar do Guilherme? Estou disputando os primeiros lugares no returno e no mês.</div>
+        <div class="msg"><small><b>Aluno do TCC</b>R29 · 11:24</small>Estou na zona de premiação na maioria das minhas ligas. O senhor acha mais prudente ser conservador ou arriscar pontualmente? Ir sem um atacante do Fluminense é muito arriscado?</div>
+        <div class="msg"><small><b>Aluno do TCC</b>R29 · 11:24</small>Sou líder da liga, com 27 pontos de vantagem para o segundo. Mas a liga tem premiação mensal e estou em segundo, 12 pontos atrás. Como a premiação anual é igual para campeão e vice, quero buscar o prêmio do mês.</div>
+        <div class="msg"><small><b>Aluno do TCC</b>R29 · 11:24</small>Professor, bom dia! Estou a 19 pontos do líder, mas quem está atrás de mim está perto. Arrisco na escalação, ouso um pouco mais, ou é melhor ir no padrão mesmo?</div>
+        <div class="digitando" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="depo" id="depoimentos">
+  <div class="wrap">
+    <div class="cabeca">
+      <div>
+        <p class="olho">Depoimentos</p>
+        <h2 class="sobe">O que os alunos <span class="verde">contam</span></h2>
+      </div>
+      <p>Mensagens que os alunos mandaram no grupo e no privado.</p>
+    </div>
+    <div class="paredao" id="paredao" aria-label="Depoimentos de alunos"></div>
+  </div>
+</section>
+
+<section class="planos" id="planos">
+  <div class="wrap">
+    <p class="olho">Planos 2027</p>
+    <h2 class="sobe">Escolha como <span class="ouro">entrar</span></h2>
+    <div class="grade">
+      <article class="plano combo sobe">
+        <span class="etq">Mais completo</span>
+        <h3>TCC + H2H Scout</h3>
+        <p class="sub">O TCC e o plano anual da plataforma H2H Scout, juntos.</p>
+        <div class="valor"><span class="x">12x</span><b>R$ 29,75</b></div>
+        <p class="avista">ou <strong>R$ 347 à vista no Pix</strong> · no cartão, R$ 357 sem juros</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>Tudo do TCC: grupos de conteúdo, Sala de Estudo, lives e curso</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>Plano anual do H2H Scout, com acesso na hora</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>Separados, os dois custariam R$ 59 por mês</li>
+        </ul>
+        <a class="btn ouro-b" href="https://dashboard.h2hscout.com/assinar?campanha=combo">Assinar o combo</a>
+        <p class="aviso">O acesso ao TCC é liberado em 15/12/2026, no mesmo e-mail da compra.</p>
+      </article>
+      <article class="plano sobe">
+        <span class="etq cinza">Só o TCC</span>
+        <h3>Treinando Campeões</h3>
+        <p class="sub">Todo o conteúdo, os grupos e as lives do TCC.</p>
+        <div class="valor"><span class="x">12x</span><b>R$ 22,02</b></div>
+        <p class="avista"><s>12x R$ 25,06</s> · ou <strong>R$ 217 à vista</strong></p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>Grupo principal de conteúdos</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>Sala de Estudo e sala de bate-papo</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>Lives e curso TCC</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>Acesso até 31/01/2028</li>
+        </ul>
+        <a class="btn linha" href="https://lastlink.com/p/C7B04E58E?cp=EXCLUSIVO">Assinar só o TCC</a>
+        <p class="aviso">Cartão, Pix ou boleto.</p>
+      </article>
+    </div>
+    <div class="extras">
+      <span>Reembolso em até 7 dias após a compra.</span>
+      <a href="https://youtu.be/zCymlLnalP8">Conheça a plataforma H2H Scout em vídeo</a>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="perguntas">
+  <div class="wrap grade">
+    <div>
+      <p class="olho">Dúvidas</p>
+      <h2 class="sobe">Perguntas frequentes</h2>
+      <p class="lead" style="margin-top:22px">Não achou a sua? Chame o suporte no WhatsApp: (37) 99198-0391.</p>
+    </div>
+    <div>
+      <details><summary>Onde eu recebo o material?<i></i></summary><p>Todo o conteúdo fica no Telegram, pela segurança e pelos recursos da plataforma. As lives são pelo YouTube.</p></details>
+      <details><summary>Como acesso os grupos depois de assinar?<i></i></summary><p>Você faz um cadastro na plataforma onde o conteúdo fica hospedado e recebe um e-mail de confirmação. Se o e-mail não chegar, entre na plataforma com o e-mail da compra, crie uma senha e acesse os grupos do Telegram por lá.</p></details>
+      <details><summary>Preciso entrar em todos os grupos?<i></i></summary><p>Não. O ideal é estar no Grupo Principal e na Sala de Estudo. O Grupo de Resenha é opcional.</p></details>
+      <details><summary>O TCC tem times?<i></i></summary><p>Tem: um time de valorização, um time principal de pontuação e o time público do professor. Eles servem de referência de escolha. A meta é você escalar o seu próprio time.</p></details>
+      <details><summary>As lives têm horário fixo e ficam salvas?<i></i></summary><p>O horário depende do fechamento do mercado, e o cronograma de cada rodada avisa com antecedência. Todas ficam salvas para assistir depois.</p></details>
+      <details><summary>Tenho limitação auditiva ou visual. Consigo acompanhar?<i></i></summary><p>Na maior parte, sim. O conteúdo vem em imagem, áudio explicativo e legenda. Em rodadas muito corridas, alguns áudios podem sair sem legenda.</p></details>
+      <details><summary>Tenho direito a reembolso?<i></i></summary><p>Sim, em até 7 dias após a compra.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final" id="contato">
+  <div class="wrap">
+    <img class="logo" src="f/logo_tcc_branco.png" alt="Logo TCC" width="520" height="436" loading="lazy">
+    <h2 class="sobe">A temporada 2027 <span class="verde">começa aqui</span></h2>
+    <p class="lead">Escolha o seu plano. Se tiver qualquer dúvida antes, fale com o suporte no WhatsApp.</p>
+    <div class="acoes">
+      <a class="btn ouro-b" href="#planos">Ver planos</a>
+      <a class="btn linha" href="https://wa.me/5537991980391"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>Falar no WhatsApp</a>
+    </div>
+    <div class="redes">
+      <a href="https://www.youtube.com/@CartolaCartoonBrasil" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .6 12a31 31 0 0 0 .4 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .4-4.8 31 31 0 0 0-.4-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg></a>
+      <a href="https://www.instagram.com/cartolacartoonbr/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+      <a href="https://wa.me/5537991980391" aria-label="WhatsApp do suporte"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Treinando Campeões de Cartola · Prof. Renato Varges</span><span>Suporte: (37) 99198-0391</span></div></footer>
+
+<dialog id="lb" aria-label="Arte ampliada">
+  <div class="lb">
+    <div class="lb-topo"><div><small id="lb-cat"></small><b id="lb-tit"></b></div><button type="button" id="lb-x">Fechar ✕</button></div>
+    <div class="lb-palco" id="lb-palco"><img id="lb-img" alt=""></div>
+    <div class="lb-nav"><button type="button" id="lb-ant" aria-label="Anterior">←</button><span class="lb-conta" id="lb-conta"></span><button type="button" id="lb-prox" aria-label="Próxima">→</button></div>
+  </div>
+</dialog>
+
+<script>
+var ARTES={"semaforo_fla": {"t": "Semáforo Premium · Flamengo x Chapecoense", "n": "Análise dos jogos"}, "xg_analise": {"t": "Análise de XG e XGA", "n": "Análise dos jogos"}, "mapa_fla": {"t": "Mapa de Gols · Flamengo", "n": "Análise dos jogadores"}, "ranking_ata": {"t": "Top atacantes da rodada", "n": "Análise dos jogadores"}, "time_tcc": {"t": "Time exclusivo TCC", "n": "Montagem e escalação"}, "pos_cfc": {"t": "Pós-rodada · Coritiba x Flamengo", "n": "Pós-rodada"}, "radar_resumo": {"t": "Radar de objetivos · Resumo dos confrontos", "n": "Análise dos jogos"}, "tabela_ata": {"t": "Tabela estatística · Atacantes", "n": "Análise dos jogadores"}, "mont_def": {"t": "Montagem defensiva", "n": "Montagem e escalação"}, "perfis_result": {"t": "Resultado dos perfis de escalação", "n": "Pós-rodada"}, "semaforo_pal": {"t": "Semáforo Premium · Palmeiras x Coritiba", "n": "Análise dos jogos"}, "pontos_fla": {"t": "Pontos e média básica por mando", "n": "Análise dos jogadores"}, "ind_ata": {"t": "Indicações · Atacantes", "n": "Montagem e escalação"}, "arbitragem": {"t": "Análise de arbitragem", "n": "Análise dos jogos"}, "mapa_geral": {"t": "Campinho geral da rodada", "n": "Análise dos jogadores"}, "feedback": {"t": "Como foram minhas indicações", "n": "Pós-rodada"}, "base": {"t": "Base da escalação", "n": "Montagem e escalação"}, "xg_evid": {"t": "Evidências de XG e XGA", "n": "Análise dos jogos"}, "bola_parada": {"t": "Quem bate a bola parada", "n": "Análise dos jogadores"}, "perfil_ninja": {"t": "Perfil Ninja", "n": "Montagem e escalação"}, "raiox_pal": {"t": "Raio X · Palmeiras x Coritiba", "n": "Análise dos jogadores"}, "radar_clubes": {"t": "Radar de objetivos · Clubes", "n": "Análise dos jogos"}, "mont_of": {"t": "Montagem ofensiva", "n": "Montagem e escalação"}, "ranking_mei": {"t": "Top meias da rodada", "n": "Análise dos jogadores"}, "jogos_final": {"t": "Jogos da rodada final", "n": "Análise dos jogos"}, "time_val": {"t": "Time valorização", "n": "Montagem e escalação"}, "tabela_mei": {"t": "Tabela estatística · Meias", "n": "Análise dos jogadores"}, "cenarios": {"t": "O que cada time precisa", "n": "Análise dos jogos"}, "ind_gol": {"t": "Indicações · Goleiros", "n": "Montagem e escalação"}, "perfil_escudo": {"t": "Perfil Escudo", "n": "Montagem e escalação"}, "rodada38": {"t": "Guia de transmissão", "n": "Análise dos jogos"}, "time_h2h": {"t": "Time H2H Scout", "n": "Montagem e escalação"}, "cronograma": {"t": "Cronograma da rodada", "n": "Pós-rodada"}, "dicas": {"t": "Dicas por posição", "n": "Montagem e escalação"}};
+(function(){
+  var reduz=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('js');
+  /* sem 'salvar imagem' nem arrastar */
+  document.addEventListener('contextmenu',function(e){if(e.target.closest('img,picture,.peca,.fita,.mini,.lb,.sala-arte'))e.preventDefault()});
+  document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG')e.preventDefault()});
+
+  /* sala de estudo: mensagens entram uma a uma */
+  var chat=document.getElementById('chat');
+  if(chat){
+    chat.querySelectorAll('.msg,.digitando').forEach(function(m,i){m.style.transitionDelay=(i*0.45)+'s'});
+    if(reduz||!('IntersectionObserver' in window)){chat.classList.add('ativo')}
+    else{var io3=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){chat.classList.add('ativo');io3.disconnect()}})},{threshold:.25});io3.observe(chat)}
+  }
+  /* depoimentos: colunas que rolam devagar */
+  var DEPO=[["Aluno do TCC", "no privado", "Professor, desculpa invadir seu privado, mas estou passando pra agradecer todo seu esforço e dedicação. Graças ao seu trabalho consegui lucrar R$ 2.300, fora outras premiações que já tinha ganho, mensalmente e em tiro curto. E tudo com um único time. Abre a renovação que quero fazer o pagamento com o dinheiro das ligas."], ["Anderson Santos", "", "Fui campeão dos dois turnos da liga do meu trampo, professor. Obrigado pelos seus ensinamentos. Você viveu o Cartola e nos ensinou tudo esse ano. Obrigado de verdade."], ["Durval Caristo", "", "Quero agradecer imensamente pelo excepcional trabalho que o senhor nos propôs, com conteúdos sensacionais. Eu não entendia quase nada e hoje sei muito, e tenho muito ainda que aprender: estarei aqui o ano que vem com o senhor. Você é mais que um professor, é um grande mestre."], ["Rubens Ferreira", "", "Tudo isso é graças ao senhor, professor, pela sua imensa dedicação conosco. O senhor ajudou muita gente aqui, entregou tudo de si, e isso vale mais que qualquer prêmio de Cartola. Trabalho bem feito!"], ["Geraldo", "", "Valeu, professor! Estou na liderança das 3 ligas que participo. Espero manter essa regularidade até o final do campeonato. Obrigado por dividir o seu tempo e conhecimento conosco."], ["Antinio", "", "O senhor realmente faz um trabalho que todos os professores deveriam fazer, não importa a profissão. O que mais importa é a vontade de ensinar e passar conhecimento para os alunos, e isso o senhor faz bem."], ["Ulisses Silva", "", "Gostaria de agradecer em especial ao professor pela minha performance nesse primeiro turno: liderando várias ligas clássicas anuais e no top 3 em outras, fechando com 1.738,99 pontos com um time e 1.725 com o outro."], ["Luiz", "", "Esse ano já ganhei 2 mensais e agora ganhei de turno. Muito grato a você: aprendi a estudar e analisar, não apenas copiar. Obrigado pelo crescimento cartolístico que trouxe a mim."], ["Eduardo", "", "Quero agradecer pelas dicas, pelos estudos, enfim, por toda forma que ajudou cada um aqui no grupo. Estava muito atrás nas minhas ligas, mas a cada rodada melhorei. Hoje lidero a maioria e em algumas estou na zona de premiação."], ["Gabriel Eicholz", "", "Agradeço muito por todos os ensinamentos, dicas e análises que o senhor nos passou, e que me ajudaram a ter um bom lucro e a gostar mais do Cartola. Obrigado de coração!"], ["Marcos Domingues", "", "Gostaria de agradecer ao professor, que me ajudou muito nas escolhas e na montagem dos meus times. Graças a ele consegui vencer muitos mata-matas e ganhei uma grana boa ficando em 2º lugar numa liga de turno. O senhor é o cara!"]];
+  var par=document.getElementById('paredao');
+  function iniciais(n){var p=n.split(' ');return (p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()}
+  function cartao(d){return '<figure class="depoimento"><blockquote>'+d[2]+'</blockquote><figcaption><i>'+iniciais(d[0])+'</i><span><b>'+d[0]+'</b>'+(d[1]||'Aluno do TCC')+'</span></figcaption></figure>'}
+  function monta(){
+    if(!par)return;
+    var w=window.innerWidth,n=w<=760?1:(w<=1080?2:3);
+    if(par.dataset.n==n)return; par.dataset.n=n; par.style.setProperty('--cols',n);
+    var cols=[];for(var c=0;c<n;c++)cols.push([]);
+    DEPO.forEach(function(d,i){cols[i%n].push(cartao(d))});
+    par.innerHTML=cols.map(function(c){var h=c.join('');return '<div class="coluna"><div class="trilho">'+h+(reduz?'':h)+'</div></div>'}).join('');
+    if(reduz){par.style.height='auto';par.style.webkitMaskImage='none';par.style.maskImage='none';return}
+    par.querySelectorAll('.trilho').forEach(function(t,i){t.style.setProperty('--dur',Math.round(t.scrollHeight/2/(18+i*4))+'s')});
+  }
+  monta(); window.addEventListener('resize',monta);
+
+  // topo sólido ao rolar
+  var topo=document.getElementById('topo');
+  function t(){topo.classList.toggle('solido',window.scrollY>30)}
+  t();window.addEventListener('scroll',t,{passive:true});
+
+  // números contam ao aparecer
+  if(!reduz&&'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting)return;io.unobserve(e.target);
+      var el=e.target,fim=+el.dataset.conta,mais=el.hasAttribute('data-mais'),t0=performance.now();
+      (function q(t){var k=Math.min(1,(t-t0)/1400),v=Math.round(fim*(1-Math.pow(1-k,3)));el.textContent=(mais?'+':'')+v;if(k<1)requestAnimationFrame(q)})(t0);
+    })},{threshold:.6});
+    document.querySelectorAll('[data-conta]').forEach(function(n){io.observe(n)});
+  }
+
+  // funil acompanha a rolagem
+  var camadas=document.querySelectorAll('.camada'),passos=document.querySelectorAll('.passo');
+  function ativa(i){camadas.forEach(function(c){c.classList.toggle('ativa',c.dataset.i==i)});passos.forEach(function(p){p.classList.toggle('ativa',p.dataset.i==i)})}
+  ativa(0);
+  if('IntersectionObserver' in window){
+    var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)ativa(e.target.dataset.i)})},{rootMargin:'-45% 0px -45% 0px'});
+    passos.forEach(function(p){io2.observe(p)});
+  }
+  camadas.forEach(function(c){c.addEventListener('click',function(){var p=document.querySelector('.passo[data-i="'+c.dataset.i+'"]');p.scrollIntoView({behavior:reduz?'auto':'smooth',block:'center'});ativa(c.dataset.i)})});
+
+  // filtros do portfólio
+  var bts=document.querySelectorAll('.filtros button'),pecas=document.querySelectorAll('.peca');
+  bts.forEach(function(b){b.addEventListener('click',function(){
+    bts.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    var f=b.dataset.f;
+    pecas.forEach(function(p){p.classList.toggle('some',f!=='todos'&&p.dataset.c!==f)});
+  })});
+
+  // ampliar com anterior e próxima
+  var dlg=document.getElementById('lb'),img=document.getElementById('lb-img'),lista=[],pos=0;
+  function mostra(){var a=ARTES[lista[pos]];img.src='a/'+lista[pos]+'.webp';img.alt=a.t;document.getElementById('lb-tit').textContent=a.t;document.getElementById('lb-cat').textContent=a.n;document.getElementById('lb-conta').textContent=(pos+1)+' / '+lista.length;document.getElementById('lb-palco').scrollTop=0}
+  function abre(k,escopo){
+    lista=escopo||Object.keys(ARTES);pos=Math.max(0,lista.indexOf(k));mostra();
+    if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-arte]');if(!b)return;
+    var k=b.dataset.arte,esc=null;
+    if(b.closest('#mural')){esc=[].slice.call(document.querySelectorAll('#mural .peca:not(.some) [data-arte]')).map(function(x){return x.dataset.arte})}
+    abre(k,esc);
+  });
+  function anda(d){pos=(pos+d+lista.length)%lista.length;mostra()}
+  document.getElementById('lb-ant').addEventListener('click',function(){anda(-1)});
+  document.getElementById('lb-prox').addEventListener('click',function(){anda(1)});
+  document.getElementById('lb-x').addEventListener('click',function(){dlg.close()});
+  dlg.addEventListener('keydown',function(e){if(e.key==='ArrowRight')anda(1);if(e.key==='ArrowLeft')anda(-1)});
+  dlg.addEventListener('click',function(e){if(e.target.classList.contains('lb')||e.target.id==='lb-palco')dlg.close()});
+})();
+</script>
+</body>
+</html>
